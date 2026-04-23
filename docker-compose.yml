@@ -1,0 +1,28 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./user-management-api
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./user-management-api/.env
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./user-management-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
